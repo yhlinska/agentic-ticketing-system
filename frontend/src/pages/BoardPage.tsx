@@ -2,11 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { DndContext, type DragEndEvent, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import type { Epic, Team, Ticket, TicketState, TicketType } from '../types';
 import { TICKET_STATES } from '../types';
-import { getTeams, createTeam } from '../api/teams';
-import { getEpics, createEpic } from '../api/epics';
+import { getTeams } from '../api/teams';
+import { getEpics } from '../api/epics';
 import { getTickets, updateTicketState } from '../api/tickets';
 import { extractErrorMessage } from '../api/client';
-import { Header } from '../components/Header';
 import { FilterBar } from '../components/FilterBar';
 import { KanbanColumn } from '../components/KanbanColumn';
 import { TicketModal } from '../components/TicketModal';
@@ -76,19 +75,10 @@ export function BoardPage() {
     }
   }
 
-  async function handleCreateTeam() {
-    const name = window.prompt('New team name:');
-    if (!name) return;
-    const response = await createTeam(name);
-    setTeams((prev) => [...prev, response.data]);
-    setSelectedTeamId(response.data.id);
-  }
-
-  async function handleCreateEpic() {
-    const title = window.prompt('New epic title:');
-    if (!title || !selectedTeamId) return;
-    const response = await createEpic(selectedTeamId, title);
-    setEpics((prev) => [...prev, response.data]);
+  function handleClearFilters() {
+    setType('');
+    setEpicId('');
+    setSearch('');
   }
 
   function handleTicketSaved(ticket: Ticket) {
@@ -101,21 +91,21 @@ export function BoardPage() {
 
   return (
     <div className="board-page">
-      <Header teams={teams} selectedTeamId={selectedTeamId} onTeamChange={setSelectedTeamId} onCreateTeam={handleCreateTeam} />
       {error && <div className="banner error-banner">{error}</div>}
       <FilterBar
+        teams={teams}
+        selectedTeamId={selectedTeamId}
         epics={epics}
         type={type}
         epicId={epicId}
         search={search}
+        onTeamChange={setSelectedTeamId}
         onTypeChange={setType}
         onEpicChange={setEpicId}
         onSearchChange={setSearch}
+        onClearFilters={handleClearFilters}
         onCreateTicket={() => setModalTicket('new')}
       />
-      <button type="button" className="link-button epic-quick-add" onClick={handleCreateEpic}>
-        + New Epic
-      </button>
 
       <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
         <div className="kanban-board">

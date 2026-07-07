@@ -17,4 +17,15 @@ public class EpicsController(IEpicService epicService) : ControllerBase
     [HttpPost]
     public async Task<ActionResult<EpicDto>> Create(Guid teamId, CreateEpicRequest request, CancellationToken ct) =>
         Ok(await epicService.CreateAsync(teamId, request, ct));
+
+    [HttpPut("{epicId:guid}")]
+    public async Task<ActionResult<EpicDto>> Update(Guid teamId, Guid epicId, UpdateEpicRequest request, CancellationToken ct) =>
+        Ok(await epicService.UpdateAsync(teamId, epicId, request, ct));
+
+    [HttpDelete("{epicId:guid}")]
+    public async Task<IActionResult> Delete(Guid teamId, Guid epicId, CancellationToken ct)
+    {
+        await epicService.DeleteAsync(teamId, epicId, ct);
+        return NoContent();
+    }
 }
