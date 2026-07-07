@@ -1,0 +1,63 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ticketing}
+      POSTGRES_USER: ${POSTGRES_USER:-ticketing}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ticketing}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    environment:
+      ConnectionStrings__Default: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-ticketing};Username=${POSTGRES_USER:-ticketing};Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}"
+      Jwt__Secret: ${JWT_SECRET:?JWT_SECRET must be set in .env}
+      Jwt__Issuer: ${JWT_ISSUER:-TicketingSystem}
+      Jwt__Audience: ${JWT_AUDIENCE:-TicketingSystem.Client}
+      Jwt__ExpiryMinutes: ${JWT_EXPIRY_MINUTES:-60}
+      App__FrontendBaseUrl: ${FRONTEND_BASE_URL:-http://localhost:8090}
+      App__EmailVerificationTokenExpiryHours: 24
+      App__CorsOrigins__0: ${FRONTEND_BASE_URL:-http://localhost:8090}
+      Smtp__Host: mailpit
+      Smtp__Port: 1025
+      Smtp__UseSsl: "false"
+      Smtp__FromAddress: ${SMTP_FROM_ADDRESS:-no-reply@ticketing.local}
+      Smtp__FromName: ${SMTP_FROM_NAME:-Ticketing System}
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-8090}:80"
+
+volumes:
+  postgres_data:
