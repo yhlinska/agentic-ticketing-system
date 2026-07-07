@@ -72,11 +72,11 @@ export function TicketModal({ teamId, epics, ticket, onClose, onSaved }: Props) 
           </label>
           <label>
             Title
-            <input value={title} onChange={(e) => setTitle(e.target.value)} required />
+            <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ticket title" required />
           </label>
           <label>
             Description
-            <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={4} />
+            <textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder="Describe the ticket…" rows={4} />
           </label>
           <label>
             Epic

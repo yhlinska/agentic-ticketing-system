@@ -28,6 +28,9 @@ export interface LoginResponse {
 export interface Team {
   id: string;
   name: string;
+  ticketCount: number;
+  epicCount: number;
+  modifiedAt: string;
 }
 
 export interface Epic {
@@ -35,6 +38,8 @@ export interface Epic {
   title: string;
   description: string | null;
   teamId: string;
+  ticketCount: number;
+  modifiedAt: string;
 }
 
 export interface Ticket {

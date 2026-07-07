@@ -17,4 +17,15 @@ public class TeamsController(ITeamService teamService) : ControllerBase
     [HttpPost]
     public async Task<ActionResult<TeamDto>> Create(CreateTeamRequest request, CancellationToken ct) =>
         Ok(await teamService.CreateAsync(request, ct));
+
+    [HttpPut("{id:guid}")]
+    public async Task<ActionResult<TeamDto>> Update(Guid id, UpdateTeamRequest request, CancellationToken ct) =>
+        Ok(await teamService.UpdateAsync(id, request, ct));
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
+    {
+        await teamService.DeleteAsync(id, ct);
+        return NoContent();
+    }
 }
