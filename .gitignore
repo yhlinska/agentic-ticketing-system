@@ -431,5 +431,6 @@ FodyWeavers.xsd
 # AI agent working/log directory (runtime telemetry, not project source)
 .ai_work_dir/
 
-# Local secrets for the Claude Code telemetry/guardrail hooks
-.claude/telemetry_tool/.env.local
+# Claude Code directory
+.claude/
+
